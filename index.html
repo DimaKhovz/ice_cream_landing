@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Mamas Süßigkeiten – Hausgemachtes Softeis</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: #f5ebdc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #3d2a1f;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: rgba(245, 235, 220, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #5a3a26;
+  }
+  .logo span { color: #8b5e3c; }
+
+  /* ===== BURGER ===== */
+  .burger {
+    width: 32px; height: 32px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    cursor: pointer;
+    gap: 6px;
+    z-index: 200;
+  }
+  .burger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: #5a3a26;
+    border-radius: 2px;
+    transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+  .burger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  /* ===== MENU ===== */
+  .menu {
+    position: fixed;
+    top: 0; right: -100%;
+    width: 80%; max-width: 340px;
+    height: 100vh;
+    background: linear-gradient(160deg, #fff8ee 0%, #f0dcc0 100%);
+    padding: 90px 30px 30px;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+    transition: right 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+    z-index: 150;
+  }
+  .menu.open { right: 0; }
+  .menu ul { list-style: none; }
+  .menu li {
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(90, 58, 38, 0.1);
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .menu.open li { opacity: 1; transform: translateX(0); }
+  .menu.open li:nth-child(1) { transition-delay: 0.15s; }
+  .menu.open li:nth-child(2) { transition-delay: 0.25s; }
+  .menu.open li:nth-child(3) { transition-delay: 0.35s; }
+  .menu.open li:nth-child(4) { transition-delay: 0.45s; }
+  .menu a {
+    text-decoration: none;
+    color: #5a3a26;
+    font-size: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .menu a .icon { font-size: 22px; }
+
+  /* ===== OVERLAY ===== */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 140;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+
+  /* ===== HERO / SCRUB ANIMATION ===== */
+  .scrub-section {
+    position: relative;
+    height: 300vh;
+    width: 100%;
+  }
+  .sticky-frame {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #frameCanvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Текст поверх анимации слева */
+  .hero-text {
+    position: absolute;
+    top: 50%;
+    left: 24px;
+    transform: translateY(-50%);
+    max-width: 45%;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .hero-text h1 {
+    font-size: 30px;
+    line-height: 1.1;
+    color: #5a3a26;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .hero-text p {
+    font-size: 14px;
+    color: #6b4a35;
+    line-height: 1.4;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #6b4a35;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+    z-index: 10;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.6; }
+    50% { transform: translateX(-50%) translateY(8px); opacity: 1; }
+  }
+
+  /* ===== AFTER SECTION ===== */
+  .next-section {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #f5ebdc 0%, #e8d4b5 100%);
+    padding: 80px 24px;
+    text-align: center;
+  }
+  .next-section h2 {
+    font-size: 28px;
+    color: #5a3a26;
+    margin-bottom: 20px;
+  }
+  .next-section p {
+    font-size: 16px;
+    color: #6b4a35;
+    line-height: 1.6;
+  }
+
+  /* Прелоадер */
+  .preloader {
+    position: fixed; inset: 0;
+    background: #f5ebdc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 999;
+    transition: opacity 0.6s ease;
+  }
+  .preloader.hidden { opacity: 0; pointer-events: none; }
+  .preloader-text {
+    color: #5a3a26;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .preloader-bar {
+    width: 200px; height: 3px;
+    background: rgba(90,58,38,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .preloader-bar div {
+    height: 100%;
+    width: 0%;
+    background: #8b5e3c;
+    transition: width 0.2s ease;
+  }
+</style>
+</head>
+<body>
+
+  <!-- PRELOADER -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-text">MAMAS SÜSSIGKEITEN</div>
+    <div class="preloader-bar"><div id="preloaderBar"></div></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Mamas <span>Süßigkeiten</span></div>
+    <div class="burger" id="burger">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- MENU -->
+  <div class="overlay" id="overlay"></div>
+  <nav class="menu" id="menu">
+    <ul>
+      <li><a href="#adresse"><span class="icon">📍</span> Adresse</a></li>
+      <li><a href="#menu"><span class="icon">🍦</span> Menü</a></li>
+      <li><a href="#shop"><span class="icon">🛒</span> Online-Shop</a></li>
+      <li><a href="#impressum"><span class="icon">📄</span> Rechtliches</a></li>
+    </ul>
+  </nav>
+
+  <!-- SCRUB ANIMATION -->
+  <section class="scrub-section">
+    <div class="sticky-frame">
+      <div class="hero-text">
+        <h1>Frisch.<br/>Cremig.<br/>Hausgemacht.</h1>
+        <p>Scrolle weiter und sieh selbst, wie dein Eis entsteht.</p>
+      </div>
+      <canvas id="frameCanvas"></canvas>
+      <div class="scroll-hint">↓ Scrollen</div>
+    </div>
+  </section>
+
+  <!-- NEXT SECTION -->
+  <section class="next-section">
+    <h2>Willkommen bei Mamas Süßigkeiten</h2>
+    <p>Echtes Softeis, mit Liebe zubereitet. Besuche uns oder bestelle online!</p>
+  </section>
+
+<script>
+  /* ============ BURGER MENU ============ */
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('menu');
+  const overlay = document.getElementById('overlay');
+
+  function toggleMenu() {
+    burger.classList.toggle('open');
+    menu.classList.toggle('open');
+    overlay.classList.toggle('open');
+  }
+  burger.addEventListener('click', toggleMenu);
+  overlay.addEventListener('click', toggleMenu);
+  document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', toggleMenu));
+
+  /* ============ FRAME SCRUB ANIMATION ============ */
+  const TOTAL_FRAMES = 110;
+  const framePath = (i) => `webp/frame_${String(i).padStart(3, '0')}.webp`;
+
+  const canvas = document.getElementById('frameCanvas');
+  const ctx = canvas.getContext('2d');
+  const images = [];
+  let loadedCount = 0;
+  let currentFrame = 0;
+  let maxReachedFrame = 0;
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    drawFrame(currentFrame);
+  }
+
+  function drawFrame(index) {
+    const img = images[index];
+    if (!img || !img.complete) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const ir = img.width / img.height;
+    const cr = cw / ch;
+    let dw, dh, dx, dy;
+    if (ir > cr) {
+      dh = ch; dw = ch * ir;
+      dx = (cw - dw) / 2; dy = 0;
+    } else {
+      dw = cw; dh = cw / ir;
+      dx = 0; dy = (ch - dh) / 2;
+    }
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  /* Прелоад всех кадров */
+  const preloader = document.getElementById('preloader');
+  const preloaderBar = document.getElementById('preloaderBar');
+
+  for (let i = 0; i < TOTAL_FRAMES; i++) {
+    const img = new Image();
+    img.src = framePath(i);
+    img.onload = () => {
+      loadedCount++;
+      preloaderBar.style.width = (loadedCount / TOTAL_FRAMES * 100) + '%';
+      if (loadedCount === TOTAL_FRAMES) {
+        resizeCanvas();
+        drawFrame(0);
+        preloader.classList.add('hidden');
+      }
+    };
+    img.onerror = () => {
+      loadedCount++;
+      console.warn('Frame not loaded:', framePath(i));
+      if (loadedCount === TOTAL_FRAMES) {
+        resizeCanvas();
+        preloader.classList.add('hidden');
+      }
+    };
+    images.push(img);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ============ SCROLL HANDLER (только вперёд) ============ */
+  const scrubSection = document.querySelector('.scrub-section');
+
+  function onScroll() {
+    const rect = scrubSection.getBoundingClientRect();
+    const scrollableHeight = scrubSection.offsetHeight - window.innerHeight;
+    const scrolled = Math.min(Math.max(-rect.top, 0), scrollableHeight);
+    const progress = scrolled / scrollableHeight;
+
+    let frameIndex = Math.floor(progress * (TOTAL_FRAMES - 1));
+
+    // ===== ТОЛЬКО ВПЕРЁД =====
+    if (frameIndex > maxReachedFrame) {
+      maxReachedFrame = frameIndex;
+    }
+    frameIndex = maxReachedFrame;
+
+    if (frameIndex !== currentFrame) {
+      currentFrame = frameIndex;
+      requestAnimationFrame(() => drawFrame(currentFrame));
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('touchmove', onScroll, { passive: true });
+</script>
+</body>
+</html>
